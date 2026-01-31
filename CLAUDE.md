@@ -1,36 +1,24 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+## Project
 
-## Project Overview
+**汉字启蒙** - 儿童中文识字学习平台
 
-A React application built with Vite, TypeScript, Tailwind CSS v4, and Shadcn/UI.
+技术栈：React + Vite + TypeScript + Tailwind CSS v4 + Shadcn/UI
 
-## Development Commands
+架构文档：`docs/architecture/`
+
+## Commands
 
 ```bash
 npm run dev      # Start development server
 npm run build    # TypeScript check + production build
 npm run lint     # Run ESLint
-npm run preview  # Preview production build
 ```
 
-## Architecture
+## Code Style
 
-```
-src/
-├── components/
-│   └── ui/          # Shadcn/UI components
-├── lib/
-│   └── utils.ts     # cn() utility for class merging
-├── App.tsx          # Main application component
-├── main.tsx         # Entry point
-└── index.css        # Tailwind CSS with theme variables
-```
-
-## Shadcn/UI
-
-- Components are added via `npx shadcn@latest add <component>`
-- Configuration in `components.json`
-- Uses `@` path alias pointing to `src/`
-- Tailwind v4 uses `@theme` directive for CSS variables (not legacy tailwind.config.js)
+- Data / Calculation / Action 分离
+- 用 discriminated union 表达状态
+- Shadcn/UI 组件：`npx shadcn@latest add <component>`
+- Path alias：`@` → `src/`
