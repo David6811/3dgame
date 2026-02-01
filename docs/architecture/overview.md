@@ -39,3 +39,7 @@ src/
 1. **Separation**: Data / Calculation / Action 分离
 2. **Type Safety**: 用 discriminated union 表达状态
 3. **Child-friendly**: 大按钮、鲜艳颜色、即时反馈
+
+
+supabase Database password:
+FMUuZxDsozVAjoHL
