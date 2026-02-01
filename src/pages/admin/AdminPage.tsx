@@ -1,15 +1,29 @@
 import { useState, useEffect, useRef } from 'react'
-import { characterService, storageService } from '@/services'
+import { characterService, storageService, ttsService } from '@/services'
 import { supabase } from '@/lib/supabase'
 import type { Character } from '@/lib/supabase/types'
 
+type Tab = 'characters' | 'voice'
+type VoiceType = 'child' | 'female' | 'male'
 type EditingCharacter = Partial<Character> & { isNew?: boolean }
 
+const VOICE_OPTIONS: { id: VoiceType; name: string; desc: string }[] = [
+  { id: 'child', name: '优小童', desc: '童声（推荐）' },
+  { id: 'female', name: '优小琴', desc: '女声' },
+  { id: 'male', name: '优小白', desc: '男声' },
+]
+
 export function AdminPage() {
+  const [tab, setTab] = useState<Tab>('characters')
   const [characters, setCharacters] = useState<Character[]>([])
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState<EditingCharacter | null>(null)
   const [uploading, setUploading] = useState(false)
+  const [selectedVoice, setSelectedVoice] = useState<VoiceType>(() => {
+    return (localStorage.getItem('tts_voice') as VoiceType) || 'child'
+  })
+  const [testText, setTestText] = useState('你好')
+  const [isPlaying, setIsPlaying] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -125,72 +139,176 @@ export function AdminPage() {
     return storageService.getPublicUrl(path)
   }
 
-  if (loading) {
-    return (
-      <div className="h-full w-full bg-gray-900 flex items-center justify-center">
-        <div className="text-white">加载中...</div>
-      </div>
-    )
+  const handleVoiceSelect = (voice: VoiceType) => {
+    setSelectedVoice(voice)
+    localStorage.setItem('tts_voice', voice)
+  }
+
+  const handleTestVoice = async () => {
+    if (!testText.trim() || isPlaying) return
+    setIsPlaying(true)
+    try {
+      await ttsService.speak(testText, selectedVoice)
+    } catch (err) {
+      console.error('TTS failed:', err)
+    } finally {
+      setIsPlaying(false)
+    }
   }
 
   return (
     <div className="h-full w-full bg-gray-900 flex flex-col overflow-hidden">
-      {/* 顶部标题 */}
-      <header className="px-4 pt-4 pb-2 flex items-center justify-between border-b border-gray-700">
-        <h1 className="text-xl font-bold text-white">
-          汉字管理
-        </h1>
+      {/* 顶部标签 */}
+      <div className="flex border-b border-gray-700">
         <button
-          onClick={handleAdd}
-          className="px-4 py-2 bg-yellow-400 text-black rounded-lg font-bold text-sm"
+          onClick={() => setTab('characters')}
+          className={`flex-1 py-3 text-center font-bold ${
+            tab === 'characters'
+              ? 'text-yellow-400 border-b-2 border-yellow-400'
+              : 'text-gray-400'
+          }`}
         >
-          + 添加
+          汉字管理
         </button>
-      </header>
-
-      {/* 列表 */}
-      <div className="flex-1 overflow-auto p-4">
-        <div className="space-y-2">
-          {characters.map(char => (
-            <div
-              key={char.id}
-              className="bg-gray-800 rounded-xl p-4 flex items-center gap-4"
-            >
-              <div className="w-12 h-12 bg-yellow-400 rounded-lg flex items-center justify-center text-2xl font-bold">
-                {char.hanzi}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-white font-bold">{char.hanzi}</div>
-                <div className="text-gray-400 text-sm">{char.pinyin} · {char.meaning}</div>
-                <div className="text-gray-500 text-xs mt-1">
-                  笔画: {char.stroke_count} | 顺序: {char.order}
-                  {char.video_url && <span className="text-green-400 ml-2">✓ 有视频</span>}
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => handleEdit(char)}
-                  className="px-3 py-1 bg-blue-500 text-white rounded text-sm"
-                >
-                  编辑
-                </button>
-                <button
-                  onClick={() => handleDelete(char.id)}
-                  className="px-3 py-1 bg-red-500 text-white rounded text-sm"
-                >
-                  删除
-                </button>
-              </div>
-            </div>
-          ))}
-
-          {characters.length === 0 && (
-            <div className="text-center text-gray-500 py-8">
-              暂无汉字，点击"添加"创建
-            </div>
-          )}
-        </div>
+        <button
+          onClick={() => setTab('voice')}
+          className={`flex-1 py-3 text-center font-bold ${
+            tab === 'voice'
+              ? 'text-yellow-400 border-b-2 border-yellow-400'
+              : 'text-gray-400'
+          }`}
+        >
+          语音设置
+        </button>
       </div>
+
+      {/* 汉字管理 */}
+      {tab === 'characters' && (
+        <>
+          <header className="px-4 pt-4 pb-2 flex items-center justify-between">
+            <h1 className="text-lg font-bold text-white">
+              共 {characters.length} 个汉字
+            </h1>
+            <button
+              onClick={handleAdd}
+              className="px-4 py-2 bg-yellow-400 text-black rounded-lg font-bold text-sm"
+            >
+              + 添加
+            </button>
+          </header>
+
+          <div className="flex-1 overflow-auto p-4">
+            {loading ? (
+              <div className="text-center text-gray-500 py-8">加载中...</div>
+            ) : (
+              <div className="space-y-2">
+                {characters.map(char => (
+                  <div
+                    key={char.id}
+                    className="bg-gray-800 rounded-xl p-4 flex items-center gap-4"
+                  >
+                    <div className="w-12 h-12 bg-yellow-400 rounded-lg flex items-center justify-center text-2xl font-bold">
+                      {char.hanzi}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-white font-bold">{char.hanzi}</div>
+                      <div className="text-gray-400 text-sm">{char.pinyin} · {char.meaning}</div>
+                      <div className="text-gray-500 text-xs mt-1">
+                        笔画: {char.stroke_count} | 顺序: {char.order}
+                        {char.video_url && <span className="text-yellow-400 ml-2">✓ 有视频</span>}
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => handleEdit(char)}
+                        className="px-3 py-1 bg-blue-500 text-white rounded text-sm"
+                      >
+                        编辑
+                      </button>
+                      <button
+                        onClick={() => handleDelete(char.id)}
+                        className="px-3 py-1 bg-red-500 text-white rounded text-sm"
+                      >
+                        删除
+                      </button>
+                    </div>
+                  </div>
+                ))}
+
+                {characters.length === 0 && (
+                  <div className="text-center text-gray-500 py-8">
+                    暂无汉字，点击"添加"创建
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </>
+      )}
+
+      {/* 语音设置 */}
+      {tab === 'voice' && (
+        <div className="flex-1 overflow-auto p-4">
+          <div className="space-y-6">
+            {/* 音色选择 */}
+            <div>
+              <h2 className="text-white font-bold mb-3">选择音色</h2>
+              <div className="space-y-2">
+                {VOICE_OPTIONS.map(voice => (
+                  <button
+                    key={voice.id}
+                    onClick={() => handleVoiceSelect(voice.id)}
+                    className={`w-full p-4 rounded-xl flex items-center gap-4 ${
+                      selectedVoice === voice.id
+                        ? 'bg-yellow-400 text-black'
+                        : 'bg-gray-800 text-white'
+                    }`}
+                  >
+                    <div className="text-2xl">
+                      {voice.id === 'child' ? '👶' : voice.id === 'female' ? '👩' : '👨'}
+                    </div>
+                    <div className="flex-1 text-left">
+                      <div className="font-bold">{voice.name}</div>
+                      <div className={`text-sm ${selectedVoice === voice.id ? 'text-black/70' : 'text-gray-400'}`}>
+                        {voice.desc}
+                      </div>
+                    </div>
+                    {selectedVoice === voice.id && (
+                      <div className="text-xl">✓</div>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 试听 */}
+            <div>
+              <h2 className="text-white font-bold mb-3">试听效果</h2>
+              <div className="bg-gray-800 rounded-xl p-4 space-y-3">
+                <input
+                  type="text"
+                  value={testText}
+                  onChange={e => setTestText(e.target.value)}
+                  className="w-full px-4 py-2 bg-gray-700 text-white rounded-lg"
+                  placeholder="输入要试听的文字"
+                />
+                <button
+                  onClick={handleTestVoice}
+                  disabled={isPlaying || !testText.trim()}
+                  className="w-full py-3 bg-yellow-400 text-black rounded-lg font-bold disabled:opacity-50"
+                >
+                  {isPlaying ? '播放中...' : '🔊 试听'}
+                </button>
+              </div>
+            </div>
+
+            {/* 提示 */}
+            <div className="text-gray-500 text-sm">
+              语音由有道智云提供，支持中文发音。
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 编辑弹窗 */}
       {editing && (

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import HanziWriter from 'hanzi-writer'
+import { ttsService } from '@/services'
 
 type StrokePoint = { x: number; y: number }
 
@@ -72,6 +73,10 @@ export function StrokeGame({ hanzi, onComplete, onClose }: StrokeGameProps) {
 
         writerRef.current = writer
         setLoading(false)
+
+        // 播放汉字发音
+        const voice = (localStorage.getItem('tts_voice') as 'child' | 'female' | 'male') || 'child'
+        ttsService.speak(hanzi, voice)
       } else {
         console.error('Invalid character data:', data)
         setLoading(false)
@@ -219,6 +224,8 @@ export function StrokeGame({ hanzi, onComplete, onClose }: StrokeGameProps) {
       if (currentStroke + 1 >= totalStrokes) {
         // 所有笔画完成
         setShowSuccess(true)
+        const voice = (localStorage.getItem('tts_voice') as 'child' | 'female' | 'male') || 'child'
+        ttsService.speak(hanzi, voice)  // 再次播放发音
         setTimeout(() => {
           onComplete()
         }, 1500)
