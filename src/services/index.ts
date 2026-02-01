@@ -1,3 +1,5 @@
+export { authService } from './authService'
 export { characterService } from './characterService'
 export { profileService } from './profileService'
 export { progressService } from './progressService'
+export { storageService } from './storageService'

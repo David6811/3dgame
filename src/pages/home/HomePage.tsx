@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { StrokeGame, ArcheryGame } from '@/components/game'
 import { useCharacters } from '@/hooks'
+import { storageService } from '@/services'
 
 export function HomePage() {
   const { characters, loading: charactersLoading } = useCharacters()
@@ -71,14 +72,23 @@ export function HomePage() {
     }
   }
 
-  const handleWheel = (e: React.WheelEvent) => {
-    e.preventDefault()
-    if (e.deltaY > 0) {
-      goToNext()
-    } else if (e.deltaY < 0) {
-      goToPrev()
+  // 使用原生事件监听器处理滚轮，避免 passive 警告
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container) return
+
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      if (e.deltaY > 0) {
+        goToNext()
+      } else if (e.deltaY < 0) {
+        goToPrev()
+      }
     }
-  }
+
+    container.addEventListener('wheel', handleWheel, { passive: false })
+    return () => container.removeEventListener('wheel', handleWheel)
+  }, [currentIndex, characters.length, showStrokeGame])
 
   const handleVideoClick = () => {
     const video = videoRefs.current[currentIndex]
@@ -152,7 +162,6 @@ export function HomePage() {
       className="h-screen w-screen relative overflow-hidden bg-black"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      onWheel={handleWheel}
     >
       {/* 视频容器 */}
       <div
@@ -164,7 +173,7 @@ export function HomePage() {
             <video
               ref={el => { videoRefs.current[index] = el }}
               className="absolute inset-0 w-full h-full object-contain"
-              src={char.video_url || ''}
+              src={char.video_url ? storageService.getPublicUrl(char.video_url) : ''}
               playsInline
               onClick={handleVideoClick}
               onEnded={() => handleVideoEnded(index)}

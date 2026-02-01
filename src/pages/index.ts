@@ -1,3 +1,5 @@
+export { AdminPage } from './admin'
 export { HomePage } from './home'
 export { LearnPage } from './learn'
+export { LoginPage } from './login'
 export { ProfilePage } from './profile'

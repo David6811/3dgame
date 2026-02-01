@@ -1,11 +1,30 @@
-export function ProfilePage() {
+import { useProfile, useAuth } from '@/hooks'
+
+type ProfilePageProps = {
+  userId?: string
+}
+
+export function ProfilePage({ userId }: ProfilePageProps) {
+  const { profile, loading } = useProfile(userId ?? null)
+  const { signOut } = useAuth()
+
+  const handleLogout = async () => {
+    await signOut()
+  }
+
   return (
     <div className="h-full w-full bg-gradient-to-b from-amber-900 to-orange-900 flex flex-col">
       {/* 顶部标题 */}
-      <header className="px-4 pt-4 pb-2">
+      <header className="px-4 pt-4 pb-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold text-white">
           <ruby>我的<rp>(</rp><rt>wǒ de</rt><rp>)</rp></ruby>
         </h1>
+        <button
+          onClick={handleLogout}
+          className="text-white/70 text-sm hover:text-white"
+        >
+          <ruby>退出<rp>(</rp><rt>tuì chū</rt><rp>)</rp></ruby>
+        </button>
       </header>
 
       {/* 用户信息 */}
@@ -15,8 +34,7 @@ export function ProfilePage() {
         </div>
         <div>
           <h2 className="text-xl font-bold text-white">
-            <ruby>小<rp>(</rp><rt>xiǎo</rt><rp>)</rp></ruby>
-            <ruby>学者<rp>(</rp><rt>xué zhě</rt><rp>)</rp></ruby>
+            {loading ? '...' : profile?.nickname || '小学者'}
           </h2>
           <p className="text-white/70 text-sm mt-1">
             <ruby>已<rp>(</rp><rt>yǐ</rt><rp>)</rp></ruby>
@@ -33,21 +51,27 @@ export function ProfilePage() {
         <div className="grid grid-cols-3 gap-3">
           <div className="bg-white/10 rounded-xl p-4 text-center">
             <div className="text-3xl">🪙</div>
-            <div className="text-white font-bold text-xl mt-1">120</div>
+            <div className="text-white font-bold text-xl mt-1">
+              {loading ? '...' : profile?.coins ?? 0}
+            </div>
             <div className="text-white/60 text-xs">
               <ruby>金币<rp>(</rp><rt>jīn bì</rt><rp>)</rp></ruby>
             </div>
           </div>
           <div className="bg-white/10 rounded-xl p-4 text-center">
             <div className="text-3xl">🏹</div>
-            <div className="text-white font-bold text-xl mt-1">10</div>
+            <div className="text-white font-bold text-xl mt-1">
+              {loading ? '...' : profile?.arrows ?? 0}
+            </div>
             <div className="text-white/60 text-xs">
               <ruby>箭<rp>(</rp><rt>jiàn</rt><rp>)</rp></ruby>
             </div>
           </div>
           <div className="bg-white/10 rounded-xl p-4 text-center">
             <div className="text-3xl">⭐</div>
-            <div className="text-white font-bold text-xl mt-1">12</div>
+            <div className="text-white font-bold text-xl mt-1">
+              {loading ? '...' : profile?.stars ?? 0}
+            </div>
             <div className="text-white/60 text-xs">
               <ruby>星星<rp>(</rp><rt>xīng xing</rt><rp>)</rp></ruby>
             </div>
