@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { supabase } from '@/lib/supabase'
+import { useState, useEffect, useCallback } from 'react'
+import { profileService } from '@/services'
 import type { Profile } from '@/lib/supabase/types'
 
 export function useProfile(userId: string | null) {
@@ -14,39 +14,32 @@ export function useProfile(userId: string | null) {
     }
 
     async function fetchProfile() {
+      if (!userId) return
       setLoading(true)
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .single()
-
-      if (error) {
-        console.error('Failed to fetch profile:', error)
-        setError(error.message)
-      } else {
-        setProfile(data as Profile)
+      try {
+        const data = await profileService.getById(userId)
+        setProfile(data)
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Unknown error')
+      } finally {
+        setLoading(false)
       }
-      setLoading(false)
     }
 
     fetchProfile()
   }, [userId])
 
-  const updateProfile = async (updates: Partial<Profile>) => {
+  const updateProfile = useCallback(async (updates: Partial<Profile>) => {
     if (!userId) return { error: 'No user ID' }
 
-    const { error } = await supabase
-      .from('profiles')
-      .update(updates)
-      .eq('id', userId)
-
-    if (!error) {
+    try {
+      await profileService.update(userId, updates)
       setProfile(prev => prev ? { ...prev, ...updates } : null)
+      return { error: null }
+    } catch (err) {
+      return { error: err instanceof Error ? err.message : 'Unknown error' }
     }
-
-    return { error }
-  }
+  }, [userId])
 
   return { profile, loading, error, updateProfile }
 }

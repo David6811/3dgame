@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { supabase } from '@/lib/supabase'
+import { characterService } from '@/services'
 import type { Character } from '@/lib/supabase/types'
 
 export function useCharacters() {
@@ -10,18 +10,14 @@ export function useCharacters() {
   useEffect(() => {
     async function fetchCharacters() {
       setLoading(true)
-      const { data, error } = await supabase
-        .from('characters')
-        .select('*')
-        .order('order')
-
-      if (error) {
-        console.error('Failed to fetch characters:', error)
-        setError(error.message)
-      } else {
-        setCharacters((data as Character[]) || [])
+      try {
+        const data = await characterService.getAll()
+        setCharacters(data)
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Unknown error')
+      } finally {
+        setLoading(false)
       }
-      setLoading(false)
     }
 
     fetchCharacters()
