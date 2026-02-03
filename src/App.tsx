@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { BottomNav, type Page } from '@/components/navigation'
-import { AdminPage, HomePage, LearnPage, LoginPage, ProfilePage, TeachPage } from '@/pages'
+import { AdminPage, GamePage, Game3DPage, HomePage, LearnPage, LoginPage, TeachPage } from '@/pages'
 import { useAuth } from '@/hooks'
 
 function App() {
-  const { user, loading, isAuthenticated } = useAuth()
+  const { loading, isAuthenticated } = useAuth()
   const [currentPage, setCurrentPage] = useState<Page>('home')
 
   // 加载中
@@ -34,8 +34,9 @@ function App() {
         {currentPage === 'home' && <TeachPage />}
         {currentPage === 'video' && <HomePage />}
         {currentPage === 'learn' && <LearnPage />}
+        {currentPage === 'game' && <GamePage />}
+        {currentPage === 'game3d' && <Game3DPage />}
         {currentPage === 'admin' && <AdminPage />}
-        {currentPage === 'profile' && <ProfilePage userId={user?.id} />}
       </div>
 
       {/* 底部导航 */}

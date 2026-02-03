@@ -1,4 +1,4 @@
-export type Page = 'home' | 'video' | 'learn' | 'admin' | 'profile'
+export type Page = 'home' | 'video' | 'learn' | 'game' | 'game3d' | 'admin' | 'profile'
 
 type NavItem = {
   id: Page
@@ -11,8 +11,9 @@ const navItems: NavItem[] = [
   { id: 'home', icon: '🏠', label: '首页', pinyin: 'shǒu yè' },
   { id: 'video', icon: '📹', label: '刷字', pinyin: 'shuā zì' },
   { id: 'learn', icon: '📚', label: '学习', pinyin: 'xué xí' },
+  { id: 'game', icon: '🎮', label: '2D', pinyin: 'yóu xì' },
+  { id: 'game3d', icon: '🎲', label: '3D', pinyin: 'sān wéi' },
   { id: 'admin', icon: '⚙️', label: '管理', pinyin: 'guǎn lǐ' },
-  { id: 'profile', icon: '👤', label: '我的', pinyin: 'wǒ de' },
 ]
 
 type BottomNavProps = {

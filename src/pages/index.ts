@@ -1,4 +1,6 @@
 export { AdminPage } from './admin'
+export { GamePage } from './game'
+export { Game3DPage } from './game3d'
 export { HomePage } from './home'
 export { LearnPage } from './learn'
 export { LoginPage } from './login'
