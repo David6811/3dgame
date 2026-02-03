@@ -37,6 +37,8 @@ class TTSService {
   private currentAudio: HTMLAudioElement | null = null
   private audioCache = new Map<string, ArrayBuffer>()
   private readonly maxCacheSize = 50
+  private onPlayStartCallback: ((duration?: number) => void) | null = null
+  private onPlayEndCallback: (() => void) | null = null
 
   private constructor() {
     this.appKey = import.meta.env.VITE_YOUDAO_APP_KEY || ''
@@ -124,14 +126,25 @@ class TTSService {
       const url = URL.createObjectURL(blob)
 
       this.currentAudio = new Audio(url)
+
+      // Call onPlayStart when audio starts playing
+      this.currentAudio.onplay = () => {
+        const duration = this.currentAudio?.duration
+          ? Math.round(this.currentAudio.duration * 1000)
+          : undefined
+        this.onPlayStartCallback?.(duration)
+      }
+
       this.currentAudio.onended = () => {
         URL.revokeObjectURL(url)
         this.currentAudio = null
+        this.onPlayEndCallback?.()
         resolve()
       }
       this.currentAudio.onerror = () => {
         URL.revokeObjectURL(url)
         this.currentAudio = null
+        this.onPlayEndCallback?.()
         reject(new Error('Audio playback failed'))
       }
       this.currentAudio.play().catch(reject)
@@ -153,6 +166,27 @@ class TTSService {
    */
   isConfigured(): boolean {
     return !!(this.appKey && this.appSecret)
+  }
+
+  /**
+   * Set callback for when audio playback starts
+   */
+  setOnPlayStart(callback: ((duration?: number) => void) | null): void {
+    this.onPlayStartCallback = callback
+  }
+
+  /**
+   * Set callback for when audio playback ends
+   */
+  setOnPlayEnd(callback: (() => void) | null): void {
+    this.onPlayEndCallback = callback
+  }
+
+  /**
+   * Check if currently playing
+   */
+  isCurrentlyPlaying(): boolean {
+    return this.currentAudio !== null && !this.currentAudio.paused
   }
 }
 
