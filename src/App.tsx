@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BottomNav, type Page } from '@/components/navigation'
-import { AdminPage, HomePage, LearnPage, LoginPage, ProfilePage } from '@/pages'
+import { AdminPage, HomePage, LearnPage, LoginPage, ProfilePage, TeachPage } from '@/pages'
 import { useAuth } from '@/hooks'
 
 function App() {
@@ -31,7 +31,8 @@ function App() {
     <div className="h-screen w-screen relative overflow-hidden">
       {/* 页面内容 */}
       <div className="h-full pb-16">
-        {currentPage === 'home' && <HomePage />}
+        {currentPage === 'home' && <TeachPage />}
+        {currentPage === 'video' && <HomePage />}
         {currentPage === 'learn' && <LearnPage />}
         {currentPage === 'admin' && <AdminPage />}
         {currentPage === 'profile' && <ProfilePage userId={user?.id} />}

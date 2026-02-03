@@ -1,4 +1,4 @@
-export type Page = 'home' | 'learn' | 'admin' | 'profile'
+export type Page = 'home' | 'video' | 'learn' | 'admin' | 'profile'
 
 type NavItem = {
   id: Page
@@ -9,6 +9,7 @@ type NavItem = {
 
 const navItems: NavItem[] = [
   { id: 'home', icon: '🏠', label: '首页', pinyin: 'shǒu yè' },
+  { id: 'video', icon: '📹', label: '刷字', pinyin: 'shuā zì' },
   { id: 'learn', icon: '📚', label: '学习', pinyin: 'xué xí' },
   { id: 'admin', icon: '⚙️', label: '管理', pinyin: 'guǎn lǐ' },
   { id: 'profile', icon: '👤', label: '我的', pinyin: 'wǒ de' },
