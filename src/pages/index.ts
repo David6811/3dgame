@@ -1,5 +1,5 @@
 export { AdminPage } from './admin'
-export { GamePage } from './game'
+export { GamePage } from './game25d'
 export { Game3DPage } from './game3d'
 export { HomePage } from './home'
 export { LearnPage } from './learn'
