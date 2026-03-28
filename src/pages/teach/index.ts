@@ -1,1 +1,0 @@
-export { TeachPage } from './TeachPage'

@@ -1,1 +1,0 @@
-export { ArcheryGame } from './ArcheryGame'

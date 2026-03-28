@@ -623,28 +623,10 @@ export function Game3DPage() {
   const question = questions[currentQuestion]
 
   return (
-    <div className="h-full bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 flex flex-col">
-      {/* 顶部状态栏 */}
-      <div className="p-2 flex justify-between items-center bg-black/40">
-        <div className="flex gap-2">
-          <div className="bg-yellow-500 rounded-lg px-3 py-1 text-white font-bold text-sm flex items-center gap-1">
-            💰 {gold}
-          </div>
-          <div className="bg-purple-500 rounded-lg px-3 py-1 text-white font-bold text-sm flex items-center gap-1">
-            ⭐ {exp}
-          </div>
-        </div>
-        <div className="bg-black/50 rounded-lg px-3 py-1 text-white text-sm">
-          {gameState === 'exploring' && '🗺️ 3D探索 - 点击地面移动'}
-          {gameState === 'battle' && '⚔️ 战斗！'}
-          {gameState === 'victory' && '🎉 胜利！'}
-          {gameState === 'defeat' && '💔 失败'}
-        </div>
-      </div>
-
-      {/* 3D 画布 - 占据大部分空间 */}
+    <div className="fixed inset-0">
+      {/* 3D 画布 - 全屏 */}
       <div
-        className="flex-1 mx-2 rounded-lg overflow-hidden border-2 border-yellow-500/50 touch-none"
+        className="absolute inset-0 touch-none"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -678,8 +660,26 @@ export function Game3DPage() {
         </Canvas>
       </div>
 
-      {/* UI 面板 - 紧凑布局 */}
-      <div className="flex-shrink-0 p-2 max-h-[40%] overflow-auto">
+      {/* 顶部状态栏 */}
+      <div className="absolute top-0 left-0 right-0 p-2 flex justify-between items-center pointer-events-none">
+        <div className="flex gap-2">
+          <div className="bg-yellow-500/90 backdrop-blur-sm rounded-lg px-3 py-1 text-white font-bold text-sm flex items-center gap-1">
+            💰 {gold}
+          </div>
+          <div className="bg-purple-500/90 backdrop-blur-sm rounded-lg px-3 py-1 text-white font-bold text-sm flex items-center gap-1">
+            ⭐ {exp}
+          </div>
+        </div>
+        <div className="bg-black/60 backdrop-blur-sm rounded-lg px-3 py-1 text-white text-sm">
+          {gameState === 'exploring' && '🗺️ 3D探索 - 点击地面移动'}
+          {gameState === 'battle' && '⚔️ 战斗！'}
+          {gameState === 'victory' && '🎉 胜利！'}
+          {gameState === 'defeat' && '💔 失败'}
+        </div>
+      </div>
+
+      {/* UI 面板 - 底部覆盖层 */}
+      <div className="absolute bottom-0 left-0 right-0 p-2 max-h-[45%] overflow-auto pointer-events-none [&>*]:pointer-events-auto">
         {gameState === 'battle' && (
           <div className="bg-slate-800/90 rounded-xl p-3 border border-slate-600">
             {/* 血量条 */}
