@@ -1,8 +1,0 @@
-export { authService } from './authService'
-export { characterService } from './characterService'
-export { profileService } from './profileService'
-export { progressService } from './progressService'
-export { storageService } from './storageService'
-export { ttsService } from './ttsService'
-export { aiService } from './aiService'
-export type { AIMessage, AIResponse } from './aiService'
